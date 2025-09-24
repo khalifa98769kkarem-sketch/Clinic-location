@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>شارك موقعك</title>
+  <style>
+    body { font-family: Arial, sans-serif; direction: rtl; text-align: center; padding: 1.2rem; }
+    .card { max-width:680px; margin:1rem auto; border:1px solid #ddd; padding:1rem; border-radius:8px; }
+    button { font-size:1.05rem; padding:.7rem 1rem; margin:.6rem; border-radius:6px; cursor:pointer; }
+    .primary { background:#0b8c3a; color:white; border:none; }
+    .secondary { background:#eee; border:1px solid #ccc; }
+    small { color:#555; display:block; margin-top:.6rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>شارك موقعك حتى نجيك</h2>
+    <p>اضغط الزر ليرسل موقعك تلقائيًا إلى رقم العيادة (راح يفتح واتساب مع رسالة جاهزة — كل اللي عليك تضغط "إرسال")</p>
+    <button class="primary" id="startBtn">شارك موقعي الآن</button>
+    <button class="secondary" id="manualBtn">اذا ما اشتغل: انسخ الرابط وشاركه يدويًا</button>
+    <p id="status"></p>
+    <small>ملاحظة: ستحتاج للموافقة على مشاركة الموقع في المتصفح. إن لم يعمل مباشرة، انسخ الرابط الظاهر وأرسله بالواتساب.</small>
+  </div>
+
+<script>
+const phone = "9647830912347";
+const status = document.getElementById('status');
+const startBtn = document.getElementById('startBtn');
+const manualBtn = document.getElementById('manualBtn');
+
+function openWhatsAppWith(lat, lon) {
+  const mapsLink = "https://maps.google.com/?q=" + lat + "," + lon;
+  const message = encodeURIComponent("السلام عليكم، هذا موقعي: " + mapsLink + " (مشاركة عن طريق صفحة العيادة).");
+  const wa = "https://wa.me/" + phone + "?text=" + message;
+  // Try to open WhatsApp by navigating
+  window.location.href = wa;
+}
+
+function showManualLink(lat, lon) {
+  const mapsLink = "https://maps.google.com/?q=" + lat + "," + lon;
+  const message = "السلام عليكم، هذا موقعي: " + mapsLink;
+  status.innerHTML = "<strong>انسخ هذا الرابط وأرسله بالواتساب:</strong><br><textarea style='width:95%;height:80px;margin-top:6px;'>"+message+"</textarea>";
+}
+
+startBtn.addEventListener('click', () => {
+  status.textContent = "جاري تحديد موقعك...";
+  if (!navigator.geolocation) {
+    status.textContent = "الميزة غير متاحة في متصفحك.";
+    return;
+  }
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const lat = pos.coords.latitude.toFixed(7);
+    const lon = pos.coords.longitude.toFixed(7);
+    status.textContent = "تم الحصول على الموقع. فتح واتساب...";
+    // small delay to show status
+    setTimeout(() => openWhatsAppWith(lat, lon), 600);
+  }, (err) => {
+    status.textContent = "لم أستطع تحديد موقعك: " + (err.message || "خطأ.");
+  }, { enableHighAccuracy: true, timeout: 12000 });
+});
+
+manualBtn.addEventListener('click', () => {
+  status.textContent = "جاري طلب الموقع...";
+  if (!navigator.geolocation) {
+    status.textContent = "الميزة غير متاحة في متصفحك.";
+    return;
+  }
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const lat = pos.coords.latitude.toFixed(7);
+    const lon = pos.coords.longitude.toFixed(7);
+    showManualLink(lat, lon);
+  }, (err) => {
+    status.textContent = "لم أستطع تحديد موقعك: " + (err.message || "خطأ.");
+  }, { enableHighAccuracy: true, timeout: 12000 });
+});
+</script>
+</body>
+</html>
